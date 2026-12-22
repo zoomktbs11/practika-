@@ -35,6 +35,7 @@ function marker(n, text, cls, click) {
     class: 'pin ' + cls,
   })
   svg('title', {}, g).textContent = label(n)
+  svg('circle', { r: 20, style: 'fill:transparent;stroke:none' }, g)
   if (text) {
     const width = Math.max(48, text.length * 11 + 16)
     const dx = Math.min(1000 - width / 2, Math.max(width / 2, x)) - x
@@ -98,6 +99,7 @@ function showFloor(id) {
     : floor
       ? 'Схема этажа ещё не загружена'
       : 'Нет доступных этажей'
+  const image = before === floor?.id ? map.querySelector('image') : null
   map.replaceChildren()
   if (!ready) {
     $('#choices')?.replaceChildren()
@@ -105,11 +107,13 @@ function showFloor(id) {
   }
   height = (1000 * floor.image_height) / floor.image_width
   map.setAttribute('viewBox', '0 0 1000 ' + height)
-  svg('image', {
-    width: 1000,
-    height,
-    href: '/api/floors/' + floor.id + '/image',
-  })
+  if (image) map.append(image)
+  else
+    svg('image', {
+      width: 1000,
+      height,
+      href: '/api/floors/' + floor.id + '/image',
+    })
   draw()
 }
 let version = 0

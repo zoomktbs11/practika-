@@ -866,3 +866,25 @@ dialog #notice {
     order: 3;
   }
 }
+#notice.ok {
+  top: 12px;
+  bottom: auto;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .pin circle {
+    stroke-width: 3;
+  }
+  .pin text {
+    font-size: 19px;
+  }
+  #notice.ok {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    animation: none;
+  }
+}

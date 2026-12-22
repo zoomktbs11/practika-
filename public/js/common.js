@@ -24,7 +24,7 @@ function notice(text, success = false) {
   n.textContent = text
   n.hidden = false
   clearTimeout(timer)
-  timer = setTimeout(() => (n.hidden = true), 5500)
+  timer = setTimeout(() => (n.hidden = true), success ? 2300 : 5500)
 }
 window.onunhandledrejection = (e) => {
   e.preventDefault()

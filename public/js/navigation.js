@@ -132,7 +132,7 @@ function draw() {
 }
 search.onfocus = () => {
   search.select()
-  suggest()
+  if (!destination) suggest()
 }
 search.oninput = () => {
   clearPath()
@@ -162,14 +162,12 @@ results.onkeydown = (e) => {
     next?.focus()
   }
 }
-document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest('.field')) closeResults()
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.field') && !e.target.closest('#route button'))
+    closeResults()
 })
-document.addEventListener('focusin', (e) => {
-  if (!e.target.closest('.field')) closeResults()
-})
-start.onchange = () => chooseStart()
-function chooseStart() {
+start.onchange = () => {
+  closeResults()
   clearPath()
   showFloor(nodeById(start.value)?.floor_id)
 }
@@ -186,7 +184,8 @@ $('#route').onsubmit = async (e) => {
       return notice('Кабинет не найден. Проверьте номер или название.')
     if (
       list.length > 1 &&
-      normalize(list[0].room_number) !== normalize(search.value)
+      list.filter((n) => normalize(n.room_number) === normalize(search.value))
+        .length !== 1
     ) {
       search.focus()
       suggest()
