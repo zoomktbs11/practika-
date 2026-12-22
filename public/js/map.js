@@ -44,6 +44,15 @@ function marker(n, text, cls, click) {
       text
   }
   svg('circle', { r: text ? 6 : 9 }, g)
+  g.setAttribute('tabindex', '0')
+  g.setAttribute('role', 'button')
+  g.setAttribute('aria-label', label(n))
+  g.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      click(n)
+    }
+  }
   g.onclick = (e) => {
     e.stopPropagation()
     click(n)
@@ -52,21 +61,36 @@ function marker(n, text, cls, click) {
 }
 function zoom(value) {
   scale = Math.min(5, Math.max(1, value))
+  $('#fit').textContent = Math.round(scale * 100) + '%'
+  $('#minus').disabled = scale === 1
+  $('#plus').disabled = scale === 5
   map.style.width = scale * 100 + '%'
 }
 $('#plus').onclick = () => zoom(scale + 0.5)
 $('#minus').onclick = () => zoom(scale - 0.5)
 $('#fit').onclick = () => zoom(1)
 function showFloor(id) {
+  const before = floor?.id
   floor = floors.find((f) => f.id == id) || floors[0]
   $('#tabs').replaceChildren()
-  for (const f of floors)
-    button(
+  for (const f of floors) {
+    const tab = button(
       $('#tabs'),
-      f.floor_number + ' этаж · ' + f.name,
+      f.floor_number + ' этаж',
       () => showFloor(f.id),
       f === floor ? 'primary' : 'secondary',
     )
+    tab.title = f.name
+    tab.setAttribute('aria-pressed', String(f === floor))
+    if (f === floor)
+      $('#tabs').scrollLeft = tab.offsetLeft - $('#tabs').offsetLeft - 10
+  }
+  if (before !== floor?.id) {
+    map.classList.remove('switch')
+    void map.offsetWidth
+    map.classList.add('switch')
+    $('#viewport').scrollTo(0, 0)
+  }
   const ready = !!floor?.image_width
   $('#viewport').hidden = $('#zoom').hidden = !ready
   $('#empty').textContent = ready
@@ -75,7 +99,10 @@ function showFloor(id) {
       ? 'Схема этажа ещё не загружена'
       : 'Нет доступных этажей'
   map.replaceChildren()
-  if (!ready) return
+  if (!ready) {
+    $('#choices')?.replaceChildren()
+    return
+  }
   height = (1000 * floor.image_height) / floor.image_width
   map.setAttribute('viewBox', '0 0 1000 ' + height)
   svg('image', {
@@ -100,6 +127,7 @@ async function loadMap(id) {
   showFloor(id)
 }
 async function init() {
+  zoom(1)
   const list = await api('buildings')
   for (const b of list)
     building.add(

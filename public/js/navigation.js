@@ -1,13 +1,14 @@
 const start = $('#start'),
-  end = $('#end'),
-  search = $('#search')
+  search = $('#search'),
+  results = $('#results')
 let segments = [],
-  request = 0
-function option(n) {
-  return new Option(label(n) + ' · ' + n.floor_number + ' эт.', n.id)
-}
+  request = 0,
+  destination,
+  rooms = []
+const normalize = (s) => s.trim().toLowerCase().replaceAll('ё', 'е')
 function setup() {
   clearPath()
+  destination = null
   search.value = ''
   const points = nodes.filter((n) => n.type !== 'corridor')
   points.sort(
@@ -15,87 +16,185 @@ function setup() {
       Number(b.type === 'entrance') - Number(a.type === 'entrance') ||
       a.floor_number - b.floor_number,
   )
-  start.replaceChildren(...points.map(option))
-  filter()
+  start.replaceChildren(
+    ...points.map(
+      (n) => new Option(label(n) + ' · ' + n.floor_number + ' эт.', n.id),
+    ),
+  )
+  rooms = points
+    .filter((n) => n.type === 'room')
+    .sort((a, b) =>
+      a.room_number.localeCompare(b.room_number, 'ru', { numeric: true }),
+    )
+  search.disabled = !rooms.length
+  search.placeholder = rooms.length ? 'Номер или название' : 'Нет кабинетов'
+  $('#route button').disabled = !rooms.length
+  describe()
+  closeResults()
 }
 function clearPath() {
   request++
   segments = []
   $('#steps').replaceChildren()
-  $('#reset').hidden = true
+  $('#rooms').hidden = false
 }
-function filter() {
-  const normalize = (s) => s.trim().toLowerCase().replaceAll('ё', 'е')
+function closeResults() {
+  results.hidden = true
+  search.setAttribute('aria-expanded', 'false')
+}
+function addRoom(parent, n) {
+  const b = button(
+    parent,
+    '',
+    () => choose(n),
+    destination === n ? 'active' : '',
+  )
+  el(b, 'b', n.room_number)
+  el(b, 'span', n.name)
+  if (parent === results) el(b, 'small', n.floor_number + ' эт.')
+}
+function matches() {
   const q = normalize(search.value)
-  const rooms = nodes.filter(
-    (n) => n.type === 'room' && normalize(label(n)).includes(q),
-  )
-  rooms.sort(
-    (a, b) =>
-      Number(b.room_number === q) - Number(a.room_number === q) ||
-      a.room_number.localeCompare(b.room_number, 'ru', { numeric: true }),
-  )
-  end.replaceChildren(...rooms.map(option))
-  if (!rooms.length) end.add(new Option('Кабинеты не найдены', ''))
-  describe()
+  return rooms
+    .filter((n) => normalize(label(n)).includes(q))
+    .sort(
+      (a, b) =>
+        Number(normalize(b.room_number) === q) -
+        Number(normalize(a.room_number) === q),
+    )
+}
+function suggest() {
+  results.replaceChildren()
+  const list = matches()
+  for (const n of list) addRoom(results, n)
+  if (!list.length)
+    el(results, 'p', 'Ничего не найдено. Проверьте номер или название.')
+  if (
+    list.length === 1 &&
+    normalize(list[0].room_number) === normalize(search.value)
+  ) {
+    destination = list[0]
+    describe()
+    showFloor(destination.floor_id)
+    return closeResults()
+  }
+  results.hidden = false
+  search.setAttribute('aria-expanded', 'true')
 }
 function describe() {
-  const n = nodeById(end.value)
-  $('#description').textContent = n?.description || ''
-  $('#description').hidden = !n?.description
+  $('#description').textContent = destination
+    ? [destination.floor_number + ' этаж', destination.description]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
+  $('#description').hidden = !destination
 }
 function choose(n) {
   clearPath()
   if (n.type === 'room') {
-    search.value = ''
-    filter()
-    end.value = n.id
+    destination = n
+    search.value = label(n)
     describe()
+    closeResults()
   } else start.value = n.id
   showFloor(n.floor_id)
 }
 function draw() {
+  $('#choices').replaceChildren()
+  for (const n of rooms.filter((n) => n.floor_id === floor.id))
+    addRoom($('#choices'), n)
+  if (!$('#choices').childElementCount)
+    el($('#choices'), 'p', 'На этом этаже нет кабинетов.')
+  for (const b of document.querySelectorAll('#steps button'))
+    b.classList.toggle('active', Number(b.dataset.floor) === floor.id)
   for (const s of segments.filter((s) => s.floor_id === floor.id)) {
     if (s.points.length > 1)
-      svg('polyline', {
-        points: s.points.map((p) => point(p).join(',')).join(' '),
-        class: 'route',
-      })
+      for (const cls of ['halo', 'route'])
+        svg('polyline', {
+          points: s.points.map((p) => point(p).join(',')).join(' '),
+          class: cls,
+          pathLength: 1,
+        })
   }
   for (const n of nodes.filter(
     (n) => n.floor_id === floor.id && n.type !== 'corridor',
   )) {
     const first = n.id == start.value,
-      last = n.id == end.value
-    const text = n.room_number || types[n.type]
+      last = n === destination
     marker(
       n,
-      (last ? 'Цель · ' : first ? 'Старт · ' : '') + text,
+      (last ? 'Цель · ' : first ? 'Старт · ' : '') +
+        (n.room_number || types[n.type]),
       last ? 'end' : first ? 'start' : n.type,
       choose,
     )
   }
 }
+search.onfocus = () => {
+  search.select()
+  suggest()
+}
 search.oninput = () => {
   clearPath()
-  filter()
-  showFloor(nodeById(end.value)?.floor_id || floor?.id)
-}
-end.onchange = () => {
-  clearPath()
+  destination = null
   describe()
-  showFloor(nodeById(end.value)?.floor_id)
+  showFloor(floor?.id)
+  suggest()
 }
-start.onchange = () => {
+search.onkeydown = (e) => {
+  if (e.key === 'Escape') closeResults()
+  if (e.key === 'ArrowDown' && !results.hidden) {
+    e.preventDefault()
+    results.querySelector('button')?.focus()
+  }
+}
+results.onkeydown = (e) => {
+  if (e.key === 'Escape') {
+    search.focus()
+    closeResults()
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    const next =
+      e.key === 'ArrowUp'
+        ? e.target.previousElementSibling
+        : e.target.nextElementSibling
+    next?.focus()
+  }
+}
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('.field')) closeResults()
+})
+document.addEventListener('focusin', (e) => {
+  if (!e.target.closest('.field')) closeResults()
+})
+start.onchange = () => chooseStart()
+function chooseStart() {
   clearPath()
   showFloor(nodeById(start.value)?.floor_id)
 }
 $('#reset').onclick = () => {
-  clearPath()
-  showFloor(floor.id)
+  setup()
+  zoom(1)
+  showFloor(nodeById(start.value)?.floor_id)
 }
 $('#route').onsubmit = async (e) => {
   e.preventDefault()
+  if (!destination) {
+    const list = matches()
+    if (!list.length)
+      return notice('Кабинет не найден. Проверьте номер или название.')
+    if (
+      list.length > 1 &&
+      normalize(list[0].room_number) !== normalize(search.value)
+    ) {
+      search.focus()
+      suggest()
+      return notice('Выберите один из найденных кабинетов.')
+    }
+    choose(list[0])
+  }
+  closeResults()
   clearPath()
   showFloor(floor?.id)
   const token = request
@@ -105,29 +204,31 @@ $('#route').onsubmit = async (e) => {
       '/route?start=' +
       start.value +
       '&end=' +
-      end.value,
+      destination.id,
   )
   if (token !== request) return
   segments = path
-  $('#reset').hidden = false
+  $('#rooms').hidden = true
   const steps = $('#steps')
   el(steps, 'h2', 'Как пройти')
-  if (start.value === end.value) el(steps, 'p', 'Вы уже у цели.')
+  if (start.value == destination.id) el(steps, 'p', 'Вы уже у цели.')
   else
     for (const s of segments) {
       const t = s.transition
-      const direction = t?.to > s.number ? 'Поднимитесь' : 'Спуститесь'
       const text = t
-        ? direction +
+        ? (t.to > s.number ? 'Поднимитесь' : 'Спуститесь') +
           (t.type === 'stairs' ? ' по лестнице' : ' на лифте') +
           ' на этаж ' +
           t.to +
           '.'
-        : 'Следуйте до пункта «' + label(nodeById(end.value)) + '».'
-      button(steps, 'Этаж ' + s.number + ' · Пройдите по линии. ' + text, () =>
-        showFloor(s.floor_id),
-      )
+        : 'Следуйте до пункта «' + label(destination) + '».'
+      const b = button(steps, '', () => showFloor(s.floor_id))
+      b.dataset.floor = s.floor_id
+      el(b, 'b', s.number + ' этаж')
+      el(b, 'span', text)
     }
   showFloor(segments[0].floor_id)
+  if (matchMedia('(max-width:980px)').matches)
+    $('.canvas').scrollIntoView({ block: 'start' })
 }
 init()

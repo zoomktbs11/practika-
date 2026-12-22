@@ -13,8 +13,9 @@ function button(parent, text, action, cls = 'secondary') {
   return b
 }
 let timer
-function notice(text) {
+function notice(text, success = false) {
   const n = $('#notice')
+  n.classList.toggle('ok', success)
   n.textContent = text
   n.hidden = false
   clearTimeout(timer)
@@ -22,7 +23,11 @@ function notice(text) {
 }
 window.onunhandledrejection = (e) => {
   e.preventDefault()
-  notice(e.reason.message)
+  notice(
+    e.reason.message === 'Failed to fetch'
+      ? 'Сервер недоступен. Проверьте соединение.'
+      : e.reason.message,
+  )
 }
 async function api(path, method = 'GET', data) {
   const image = data instanceof File

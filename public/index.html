@@ -9,30 +9,52 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="/">MedWay</a>
+      <a class="brand" href="/">MedWay</a
+      ><select id="building" aria-label="Медицинское учреждение"></select>
       <nav><a href="/login.html">Вход администратора</a></nav>
     </header>
     <main>
-      <div class="layout">
-        <section class="stack">
-          <h1>Маршрут по зданию</h1>
+      <div class="layout visitor">
+        <section class="sidebar">
+          <div class="bar">
+            <h1>Маршрут</h1>
+            <button id="reset" class="link">Сбросить</button>
+          </div>
           <form id="route">
-            <label>Учреждение<select id="building" required></select></label
-            ><label>Откуда<select id="start" required></select></label
-            ><label
-              >Поиск кабинета<input
-                id="search"
-                type="search"
-                placeholder="Номер или название"
-                autocomplete="off" /></label
-            ><label>Куда<select id="end" required></select></label
-            ><small id="description"></small><button>Построить маршрут</button>
+            <div class="locations">
+              <label>Откуда<select id="start" required></select></label>
+              <div class="field">
+                <label for="search">Куда</label
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Номер или название кабинета"
+                  autocomplete="off"
+                  required
+                  aria-controls="results"
+                  aria-expanded="false"
+                />
+                <div id="results" hidden></div>
+              </div>
+            </div>
+            <small hidden id="description"></small
+            ><button>Построить маршрут</button>
           </form>
           <div id="steps"></div>
-          <button hidden class="secondary" id="reset">Сбросить маршрут</button>
+          <div id="rooms">
+            <h2>На этом этаже</h2>
+            <div id="choices"></div>
+          </div>
         </section>
         <section class="canvas">
-          <div class="row" id="tabs"></div>
+          <div class="bar">
+            <div id="tabs" aria-label="Этажи"></div>
+            <div id="zoom">
+              <button id="minus" aria-label="Уменьшить">−</button
+              ><button id="fit" title="По ширине">100%</button
+              ><button id="plus" aria-label="Увеличить">+</button>
+            </div>
+          </div>
           <div id="viewport">
             <svg
               id="map"
@@ -41,13 +63,9 @@
             ></svg>
           </div>
           <p id="empty"></p>
-          <div class="row" id="zoom">
-            <button class="secondary" id="minus" aria-label="Уменьшить">
-              −</button
-            ><button class="secondary" id="fit">По ширине</button
-            ><button class="secondary" id="plus" aria-label="Увеличить">
-              +
-            </button>
+          <div class="legend">
+            <span>Кабинет</span><span>Лифт и лестница</span><span>Начало</span
+            ><span>Цель</span>
           </div>
         </section>
       </div>
