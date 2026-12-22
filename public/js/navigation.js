@@ -124,9 +124,10 @@ $('#route').onsubmit = async (e) => {
           t.to +
           '.'
         : 'Следуйте до пункта «' + label(nodeById(end.value)) + '».'
-      button(steps, 'Этаж ' + s.number + ' · ' + text, () =>
+      button(steps, 'Этаж ' + s.number + ' · Пройдите по линии. ' + text, () =>
         showFloor(s.floor_id),
       )
     }
   showFloor(segments[0].floor_id)
 }
+init()

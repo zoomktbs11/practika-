@@ -82,7 +82,7 @@ map.onclick = (e) => {
     map.getScreenCTM().inverse(),
   )
   const coords = { x: p.x / 1000, y: p.y / height }
-  if (moving) return properties({ ...selected, ...coords })
+  if (moving) return properties({ ...selected, ...values(form), ...coords })
   const type = mode.value
   if (!types[type]) {
     reset()

@@ -103,7 +103,12 @@ async function init() {
   const list = await api('buildings')
   for (const b of list)
     building.add(
-      new Option(b.name + (b.address ? ' · ' + b.address : ''), b.id),
+      new Option(
+        list.filter((item) => item.name === b.name).length > 1
+          ? b.name + ' · ' + b.address
+          : b.name,
+        b.id,
+      ),
     )
   if (list.some((b) => b.id == params.get('building')))
     building.value = params.get('building')

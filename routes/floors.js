@@ -42,6 +42,14 @@ router.put(
   }),
   async (req, res) => {
     check(Buffer.isBuffer(req.body), 'Выберите PNG, JPEG или WebP')
+    const bytes = req.body
+    const signature = bytes.subarray(0, 12).toString('hex')
+    check(
+      signature.startsWith('89504e470d0a1a0a') ||
+        signature.startsWith('ffd8ff') ||
+        /^52494646.{8}57454250$/.test(signature),
+      'Недопустимый формат схемы',
+    )
     let image
     try {
       const input = sharp(req.body, {
