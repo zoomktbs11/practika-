@@ -28,6 +28,7 @@ app.use(['/admin.html', '/editor.html'], (req, res, next) =>
 )
 app.use('/api', require('./routes/nodes'))
 app.use('/api/edges', require('./routes/edges'))
+app.use('/api', require('./routes/navigation'))
 app.use('/api', require('./routes/buildings'))
 app.use('/api/floors', require('./routes/floors'))
 app.use((err, req, res, next) => {
