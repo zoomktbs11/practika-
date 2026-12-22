@@ -1,6 +1,60 @@
 <!doctype html>
 <html lang="ru">
-  <meta charset="utf-8" /><title>MedWay</title>
-  <h1>MedWay</h1>
-  <p>Навигация по медицинским учреждениям</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Карта · MedWay</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">MedWay</a>
+      <nav><a href="/login.html">Вход администратора</a></nav>
+    </header>
+    <main>
+      <div class="layout">
+        <section class="stack">
+          <h1>Маршрут по зданию</h1>
+          <form id="route">
+            <label>Учреждение<select id="building" required></select></label
+            ><label>Откуда<select id="start" required></select></label
+            ><label
+              >Поиск кабинета<input
+                id="search"
+                type="search"
+                placeholder="Номер или название"
+                autocomplete="off" /></label
+            ><label>Куда<select id="end" required></select></label
+            ><small id="description"></small><button>Построить маршрут</button>
+          </form>
+          <div id="steps"></div>
+          <button hidden class="secondary" id="reset">Сбросить маршрут</button>
+        </section>
+        <section class="canvas">
+          <div class="row" id="tabs"></div>
+          <div id="viewport">
+            <svg
+              id="map"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Схема этажа"
+            ></svg>
+          </div>
+          <p id="empty"></p>
+          <div class="row" id="zoom">
+            <button class="secondary" id="minus" aria-label="Уменьшить">
+              −</button
+            ><button class="secondary" id="fit">По ширине</button
+            ><button class="secondary" id="plus" aria-label="Увеличить">
+              +
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div id="notice" role="alert" hidden></div>
+    <script src="/js/common.js"></script>
+    <script src="/js/map.js"></script>
+    <script src="/js/navigation.js"></script>
+  </body>
 </html>
