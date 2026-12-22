@@ -30,8 +30,10 @@ function line(a, b, cls) {
 }
 function marker(n, text, cls, click) {
   const [x, y] = point(n)
+  const compact = map.classList.contains('dense')
   const g = svg('g', {
-    transform: 'translate(' + x + ' ' + y + ')',
+    transform:
+      'translate(' + x + ' ' + y + ')' + (compact ? ' scale(0.61)' : ''),
     class: 'pin ' + cls,
   })
   svg('title', {}, g).textContent = label(n)
@@ -60,16 +62,112 @@ function marker(n, text, cls, click) {
   }
   return g
 }
-function zoom(value) {
-  scale = Math.min(5, Math.max(1, value))
-  $('#fit').textContent = Math.round(scale * 100) + '%'
+const viewport = $('#viewport')
+let baseWidth = 0,
+  drag = null,
+  suppressClick = false
+const maxZoom = 8
+function zoom(
+  value,
+  x = viewport.clientWidth / 2,
+  y = viewport.clientHeight / 2,
+) {
+  const rect = map.getBoundingClientRect()
+  const frame = viewport.getBoundingClientRect()
+  const u = rect.width ? (frame.left + x - rect.left) / rect.width : 0.5
+  const v = rect.height ? (frame.top + y - rect.top) / rect.height : 0.5
+  scale = Math.min(maxZoom, Math.max(1, value))
+  $('#percent').textContent = Math.round(scale * 100) + '%'
   $('#minus').disabled = scale === 1
-  $('#plus').disabled = scale === 5
-  map.style.width = scale * 100 + '%'
+  $('#plus').disabled = scale === maxZoom
+  map.style.width = baseWidth * scale + 'px'
+  viewport.classList.toggle('zoomed', scale > 1)
+  if (scale === 1) viewport.scrollTo(0, 0)
+  else viewport.scrollTo(u * map.clientWidth - x, v * map.clientHeight - y)
 }
-$('#plus').onclick = () => zoom(scale + 0.5)
-$('#minus').onclick = () => zoom(scale - 0.5)
+function sizeMap() {
+  if (viewport.hidden || !floor) return
+  baseWidth = Math.min(
+    viewport.clientWidth,
+    (window.innerHeight * 0.7 * 1000) / height,
+  )
+  viewport.style.height = Math.ceil((baseWidth * height) / 1000) + 'px'
+  zoom(scale)
+}
+function frameRoute(points) {
+  if (!points.length) return
+  const x = points.map((p) => p.x),
+    y = points.map((p) => p.y)
+  const left = Math.min(...x),
+    right = Math.max(...x),
+    top = Math.min(...y),
+    bottom = Math.max(...y)
+  const w = viewport.clientWidth / (baseWidth * (right - left + 0.18))
+  const h =
+    viewport.clientHeight /
+    (((baseWidth * height) / 1000) * (bottom - top + 0.18))
+  zoom(Math.min(w, h, 3.5))
+  viewport.scrollTo(
+    ((left + right) * map.clientWidth) / 2 - viewport.clientWidth / 2,
+    ((top + bottom) * map.clientHeight) / 2 - viewport.clientHeight / 2,
+  )
+}
+window.addEventListener('resize', sizeMap)
+$('#plus').onclick = () => zoom(scale * 1.35)
+$('#minus').onclick = () => zoom(scale / 1.35)
 $('#fit').onclick = () => zoom(1)
+viewport.addEventListener(
+  'wheel',
+  (e) => {
+    if (e.ctrlKey || !e.deltaY || (scale === 1 && e.deltaY > 0)) return
+    e.preventDefault()
+    const box = viewport.getBoundingClientRect()
+    zoom(
+      scale * (e.deltaY < 0 ? 1.18 : 1 / 1.18),
+      e.clientX - box.left,
+      e.clientY - box.top,
+    )
+  },
+  { passive: false },
+)
+map.onpointerdown = (e) => {
+  suppressClick = false
+  if (e.button !== 0 || !e.isPrimary || scale === 1) return
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    left: viewport.scrollLeft,
+    top: viewport.scrollTop,
+  }
+}
+map.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId || !e.buttons) return
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y
+  if (!suppressClick && Math.hypot(dx, dy) < 5) return
+  suppressClick = true
+  map.setPointerCapture(e.pointerId)
+  viewport.classList.add('dragging')
+  viewport.scrollTo(drag.left - dx, drag.top - dy)
+}
+function finishDrag(e) {
+  if (drag?.id === e.pointerId) {
+    drag = null
+    viewport.classList.remove('dragging')
+  }
+}
+map.onpointerup = map.onpointercancel = map.onlostpointercapture = finishDrag
+map.addEventListener(
+  'click',
+  (e) => {
+    if (suppressClick && e.detail) {
+      e.stopImmediatePropagation()
+      suppressClick = false
+    }
+  },
+  true,
+)
 function showFloor(id) {
   const before = floor?.id
   floor = floors.find((f) => f.id == id) || floors[0]
@@ -87,6 +185,7 @@ function showFloor(id) {
       $('#tabs').scrollLeft = tab.offsetLeft - $('#tabs').offsetLeft - 10
   }
   if (before !== floor?.id) {
+    scale = 1
     map.classList.remove('switch')
     void map.offsetWidth
     map.classList.add('switch')
@@ -107,6 +206,11 @@ function showFloor(id) {
   }
   height = (1000 * floor.image_height) / floor.image_width
   map.setAttribute('viewBox', '0 0 1000 ' + height)
+  sizeMap()
+  map.classList.toggle(
+    'dense',
+    nodes.filter((n) => n.floor_id === floor.id).length > 20,
+  )
   if (image) map.append(image)
   else
     svg('image', {

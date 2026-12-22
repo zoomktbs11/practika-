@@ -107,7 +107,24 @@ function draw() {
     el($('#choices'), 'p', 'На этом этаже нет кабинетов.')
   for (const b of document.querySelectorAll('#steps button'))
     b.classList.toggle('active', Number(b.dataset.floor) === floor.id)
-  for (const s of segments.filter((s) => s.floor_id === floor.id)) {
+  const local = segments.filter((s) => s.floor_id === floor.id)
+  if (segments.length) {
+    if (local.length) frameRoute(local.flatMap((s) => s.points))
+    else zoom(1)
+  }
+  for (const s of local) {
+    if (s.points.length === 1) {
+      const [cx, cy] = point(s.points[0])
+      svg('circle', {
+        cx,
+        cy,
+        r: 12,
+        fill: 'none',
+        stroke: '#125be4',
+        'stroke-width': 3,
+        'pointer-events': 'none',
+      })
+    }
     if (s.points.length > 1)
       for (const cls of ['halo', 'route'])
         svg('polyline', {
@@ -124,7 +141,10 @@ function draw() {
     marker(
       n,
       (last ? 'Цель · ' : first ? 'Старт · ' : '') +
-        (n.room_number || types[n.type]),
+        (n.room_number ||
+          (n.name.startsWith(types[n.type] + ' ') && n.name.length <= 10
+            ? n.name
+            : types[n.type])),
       last ? 'end' : first ? 'start' : n.type,
       choose,
     )
@@ -217,11 +237,20 @@ $('#route').onsubmit = async (e) => {
       const text = t
         ? (t.to > s.number ? 'Поднимитесь' : 'Спуститесь') +
           (t.type === 'stairs' ? ' по лестнице' : ' на лифте') +
+          (t.name.startsWith(types[t.type] + ' ')
+            ? t.name.slice(types[t.type].length)
+            : t.name !== types[t.type]
+              ? ' «' + t.name + '»'
+              : '') +
           ' на этаж ' +
           t.to +
           '.'
         : 'Следуйте до пункта «' + label(destination) + '».'
-      const b = button(steps, '', () => showFloor(s.floor_id))
+      const b = button(steps, '', () => {
+        showFloor(s.floor_id)
+        if (matchMedia('(max-width:980px)').matches)
+          $('.canvas').scrollIntoView({ block: 'start' })
+      })
       b.dataset.floor = s.floor_id
       el(b, 'b', s.number + ' этаж')
       el(b, 'span', text)

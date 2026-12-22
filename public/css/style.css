@@ -888,3 +888,55 @@ dialog #notice {
     animation: none;
   }
 }
+#viewport {
+  overflow: hidden;
+  user-select: none;
+  position: relative;
+}
+#map {
+  margin: auto;
+}
+#viewport.zoomed #map {
+  cursor: grab;
+  touch-action: none;
+}
+#viewport.dragging #map,
+#viewport.dragging .pin {
+  cursor: grabbing;
+}
+#zoom #fit {
+  order: 1;
+  font-size: 13px;
+  border-right: none;
+  padding-inline: 10px;
+}
+#percent {
+  font-size: 14px;
+  min-width: 50px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dense .route {
+  stroke-width: 6;
+}
+.dense .halo {
+  stroke-width: 10;
+}
+.dense .edge {
+  stroke-width: 4;
+}
+#tabs {
+  max-width: 100%;
+}
+@media (max-width: 680px) {
+  #tabs {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  #tabs button {
+    padding: 7px 8px;
+  }
+  #zoom {
+    margin-left: auto;
+  }
+}
