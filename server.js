@@ -26,16 +26,24 @@ app.use('/api', require('./routes/auth'))
 app.use(['/admin.html', '/editor.html'], (req, res, next) =>
   req.session.admin ? next() : res.redirect('/login.html'),
 )
+app.use('/api', require('./routes/buildings'))
+app.use('/api/floors', require('./routes/floors'))
+app.use((err, req, res, next) => {
+  if (err.status === 422) return res.status(422).json({ error: err.message })
+  if (err.code === 'ERR_SQLITE_ERROR' && err.message.includes('constraint'))
+    return res
+      .status(409)
+      .json({ error: 'Проверьте уникальность записи и связанные данные' })
+  next(err)
+})
 app.use(express.static(__dirname + '/public'))
 app.use((err, req, res, next) => {
   if (err.status === 413)
     return res.status(413).json({ error: 'Файл или запрос слишком большой' })
   if (!err.status) console.error(err)
-  res
-    .status(err.status || 500)
-    .json({
-      error: err.status === 400 ? 'Проверьте данные запроса' : 'Ошибка сервера',
-    })
+  res.status(err.status || 500).json({
+    error: err.status === 400 ? 'Проверьте данные запроса' : 'Ошибка сервера',
+  })
 })
 const port = process.env.PORT || 3001
 app.listen(port, 'localhost', () => console.log('http://localhost:' + port))

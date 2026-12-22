@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Администрирование · MedWay</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">MedWay</a>
+      <nav>
+        <a href="/">Карта</a><a href="/admin.html">Учреждения и этажи</a
+        ><a href="/editor.html">Редактор навигации</a
+        ><button class="secondary" id="logout">Выйти</button>
+      </nav>
+    </header>
+    <main>
+      <div class="columns">
+        <section>
+          <h1>Медицинские учреждения</h1>
+          <div id="buildings" class="stack"></div>
+          <hr />
+          <h2 id="bt">Новое учреждение</h2>
+          <form id="building">
+            <input type="hidden" name="id" /><label
+              >Название<input name="name" required maxlength="100" /></label
+            ><label>Адрес<input name="address" maxlength="200" /></label
+            ><label
+              >Описание<textarea name="description" maxlength="1000"></textarea>
+            </label>
+            <div class="row">
+              <button>Сохранить</button
+              ><button type="button" class="secondary" id="new">
+                Очистить
+              </button>
+            </div>
+          </form>
+        </section>
+        <section>
+          <h1>Этажи</h1>
+          <p id="place"></p>
+          <div class="stack" id="floors"></div>
+          <hr />
+          <form id="floor" hidden>
+            <h2 id="ft">Новый этаж</h2>
+            <input name="id" type="hidden" /><label
+              >Номер этажа<input
+                type="number"
+                min="-999"
+                max="999"
+                required
+                name="floor_number" /></label
+            ><label
+              >Название этажа<input
+                name="name"
+                required
+                maxlength="100" /></label
+            ><label
+              >Схема · PNG, JPEG или WebP до 5 МБ<input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                id="file"
+            /></label>
+            <div class="row">
+              <button>Сохранить этаж</button
+              ><button type="button" class="secondary" id="clear">
+                Очистить
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+    <div id="notice" role="alert" hidden></div>
+    <script src="/js/common.js"></script>
+    <script src="/js/admin.js"></script>
+  </body>
+</html>

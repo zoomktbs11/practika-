@@ -139,3 +139,25 @@ button:disabled {
   border-radius: 8px;
   z-index: 5;
 }
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+hr {
+  border: none;
+  border-top: 1px solid #dfe6ef;
+  margin: 24px 0;
+}
+small,
+p {
+  color: #536983;
+}
+@media (max-width: 850px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  section {
+    padding: 16px;
+  }
+}
