@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вход · MedWay</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">MedWay</a>
+      <nav><a href="/">К карте</a></nav>
+    </header>
+    <main>
+      <section class="login">
+        <h1>Вход администратора</h1>
+        <form>
+          <label
+            >Логин<input
+              name="username"
+              autocomplete="username"
+              required /></label
+          ><label
+            >Пароль<input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required /></label
+          ><button>Войти</button>
+        </form>
+      </section>
+    </main>
+    <div id="notice" role="alert" hidden></div>
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+  </body>
+</html>

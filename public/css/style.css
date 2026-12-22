@@ -1,0 +1,141 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f5fa;
+  color: #192f4a;
+  font:
+    16px/1.45 'Segoe UI',
+    sans-serif;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #dfe6ef;
+  padding: 16px 4%;
+  justify-content: space-between;
+}
+a {
+  color: #295eaa;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.brand {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+main {
+  width: 92%;
+  max-width: 1640px;
+  margin: 26px auto;
+}
+section {
+  background: white;
+  padding: 22px;
+  border: 1px solid #dde5f0;
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.login {
+  max-width: 430px;
+  margin: 10vh auto;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 15px;
+}
+h1 {
+  font-size: 25px;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 17px;
+}
+form,
+label,
+.stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+label {
+  gap: 6px;
+  color: #425875;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+select,
+textarea,
+button,
+.button {
+  font: inherit;
+  font-size: 15px;
+  border-radius: 6px;
+  padding: 10px 13px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  color: #192f4a;
+  border: 1px solid #bac9dc;
+}
+button,
+.button {
+  cursor: pointer;
+  background: #3065ac;
+  color: white;
+  border: 0;
+  font-weight: 600;
+}
+button:hover,
+.button:hover {
+  filter: brightness(0.94);
+}
+.secondary {
+  background: #eaf1fb;
+  color: #285595;
+}
+.danger {
+  background: #ffefef;
+  color: #a03136;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+[hidden] {
+  display: none !important;
+}
+#notice {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #173254;
+  color: white;
+  padding: 14px 20px;
+  width: max-content;
+  max-width: 90%;
+  border-radius: 8px;
+  z-index: 5;
+}
