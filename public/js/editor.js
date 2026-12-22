@@ -1,42 +1,88 @@
-const mode = $('#mode'),
-  form = $('#properties')
-let selected,
+const form = $('#properties')
+let mode = 'edit',
+  selected,
   moving = false,
   shown
+const instructions = {
+  edit: 'Выберите точку, чтобы изменить её. Нажмите на линию, чтобы удалить связь.',
+  connect: 'Шаг 1 из 2. Нажмите на первую точку пути.',
+  room: 'Нажмите у двери кабинета, затем укажите его номер и название.',
+  corridor:
+    'Отметьте поворот или развилку. Точка сохранится сразу. Затем выберите «Соединить».',
+  entrance:
+    'Укажите место входа на плане. Отсюда посетители смогут начинать маршрут.',
+  stairs:
+    'Нажмите у лестницы. Добавьте её на другом этаже и соедините обе точки.',
+  elevator:
+    'Нажмите у лифта. Для перехода соедините его с лифтом на другом этаже.',
+}
+for (const [key, name] of Object.entries({
+  edit: 'Выбрать',
+  connect: 'Соединить',
+  room: 'Кабинет',
+  corridor: 'Точка пути',
+  entrance: 'Вход',
+  stairs: 'Лестница',
+  elevator: 'Лифт',
+})) {
+  const b = button(
+    ['edit', 'connect'].includes(key) ? $('#actions') : $('#add'),
+    name,
+    () => changeMode(key),
+  )
+  b.dataset.mode = key
+}
 function reset() {
   selected = null
   moving = false
   form.hidden = true
-  $('#help').textContent =
-    mode.value === 'connect'
-      ? 'Выберите первую точку. Для перехода можно сменить этаж.'
-      : mode.value === 'edit'
-        ? 'Выберите точку для изменения или линию для удаления связи.'
-        : 'Нажмите на схему в месте размещения точки.'
+  $('#tools').hidden = false
+  for (const b of document.querySelectorAll('[data-mode]'))
+    b.setAttribute('aria-pressed', String(b.dataset.mode === mode))
+  map.classList.toggle('placing', !!types[mode])
+  $('#help').textContent = instructions[mode]
+}
+function changeMode(key) {
+  mode = key
+  reset()
+  showFloor(floor?.id)
 }
 function setup() {
   reset()
   $('#test').href = '/?building=' + building.value
 }
-mode.onchange = () => {
-  reset()
-  showFloor(floor?.id)
-}
+$('#cancel').onclick = () => changeMode('edit')
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !document.querySelector('dialog[open]'))
+    changeMode('edit')
+})
 async function save(path, data) {
   const id = floor.id
   await api(path, 'POST', data)
+  if (path === 'nodes' && mode !== 'corridor') mode = 'edit'
   await loadMap(id)
+  notice(
+    path === 'edges'
+      ? 'Точки соединены'
+      : data.id
+        ? 'Изменения сохранены'
+        : 'Точка добавлена',
+    true,
+  )
 }
 async function remove(path, message) {
-  if (!confirm(message)) return
+  if (!(await confirmAction(message))) return
   await api(path, 'DELETE')
+  mode = 'edit'
   await loadMap(floor.id)
+  notice(path.startsWith('nodes') ? 'Точка удалена' : 'Связь удалена', true)
 }
 function properties(n) {
   selected = n
   moving = false
   form.hidden = false
-  $('#type').textContent = types[n.type]
+  $('#tools').hidden = true
+  $('#type').textContent = n.type === 'corridor' ? 'Точка пути' : types[n.type]
   $('#number').hidden = n.type !== 'room'
   form.elements.room_number.required = n.type === 'room'
   for (const k of ['name', 'description', 'room_number'])
@@ -51,31 +97,45 @@ function properties(n) {
           ? e.from_node_id
           : null
     if (!other) continue
+    if (!$('#connections').childElementCount)
+      el($('#connections'), 'h2', 'Связи')
     const end = nodeById(other)
     button(
       $('#connections'),
-      'Разорвать связь · ' + label(end) + ' (' + end.floor_number + ' эт.)',
-      () => remove('edges/' + e.id, 'Удалить связь?'),
+      'Разорвать · ' + label(end) + ' (' + end.floor_number + ' эт.)',
+      () =>
+        remove(
+          'edges/' + e.id,
+          'Разорвать связь с точкой «' + label(end) + '»?',
+        ),
     )
   }
-  $('#help').textContent = 'Проверьте свойства и сохраните точку.'
+  $('#help').textContent = n.id
+    ? 'Точка выделена на схеме.'
+    : 'Заполните свойства новой точки.'
   showFloor(floor.id)
 }
 function choose(n) {
-  if (mode.value !== 'connect') {
-    mode.value = 'edit'
+  if (mode !== 'connect') {
+    mode = 'edit'
+    map.classList.remove('placing')
     return properties(n)
   }
   if (!selected) {
     selected = n
+    const hint = ['stairs', 'elevator'].includes(n.type)
+      ? ' Для перехода смените этаж и выберите точку того же типа.'
+      : ''
     $('#help').textContent =
-      'Выбрано — ' +
+      'Шаг 2 из 2. От «' +
       label(n) +
-      ' (' +
+      '» (' +
       n.floor_number +
-      ' эт.). Укажите вторую точку.'
+      ' эт.) выберите вторую точку.' +
+      hint
     showFloor(floor.id)
-  } else save('edges', { from: selected.id, to: n.id })
+  } else if (n.id === selected.id) changeMode('connect')
+  else save('edges', { from: selected.id, to: n.id })
 }
 map.onclick = (e) => {
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
@@ -83,39 +143,45 @@ map.onclick = (e) => {
   )
   const coords = { x: p.x / 1000, y: p.y / height }
   if (moving) return properties({ ...selected, ...values(form), ...coords })
-  const type = mode.value
-  if (!types[type]) {
-    reset()
-    showFloor(floor.id)
+  if (!form.hidden) return notice('Сохраните изменения или нажмите «Отмена».')
+  if (!types[mode]) {
+    if (selected) changeMode(mode)
+    else
+      notice(
+        mode === 'connect'
+          ? 'Нажмите на одну из отмеченных точек.'
+          : 'Для размещения выберите тип точки на панели.',
+      )
     return
   }
   const n = {
     ...coords,
-    type,
+    type: mode,
     floor_id: floor.id,
-    name: type === 'room' ? '' : types[type],
+    name: mode === 'room' ? '' : types[mode],
   }
-  if (type === 'corridor') return save('nodes', n)
+  if (mode === 'corridor') return save('nodes', n)
   properties(n)
-  form.elements[type === 'room' ? 'room_number' : 'name'].focus()
+  form.elements[mode === 'room' ? 'room_number' : 'name'].focus()
 }
 form.onsubmit = async (e) => {
   e.preventDefault()
   await save('nodes', { ...selected, ...values(form) })
-  mode.value = 'edit'
-  reset()
 }
 $('#move').onclick = () => {
   moving = true
+  map.classList.add('placing')
   $('#help').textContent = 'Нажмите на новое место на схеме и сохраните точку.'
+  if (matchMedia('(max-width:980px)').matches) $('.canvas').scrollIntoView()
 }
 $('#delete').onclick = () =>
   remove('nodes/' + selected.id, 'Удалить точку и все её связи?')
 function draw() {
-  if (shown !== floor.id && mode.value !== 'connect') reset()
+  if (shown !== floor.id && mode !== 'connect') reset()
   shown = floor.id
+  map.classList.toggle('placing', !!types[mode] || moving)
   const points = nodes.filter((n) => n.floor_id === floor.id)
-  if (selected?.floor_id === floor.id && mode.value !== 'connect') {
+  if (selected?.floor_id === floor.id && mode !== 'connect') {
     const index = points.findIndex((n) => n.id === selected.id)
     if (index < 0) points.push(selected)
     else points[index] = selected
@@ -123,11 +189,20 @@ function draw() {
   for (const e of edges) {
     const a = points.find((n) => n.id === e.from_node_id),
       b = points.find((n) => n.id === e.to_node_id)
-    if (a && b)
-      line(a, b, 'edge').onclick = (event) => {
-        event.stopPropagation()
-        if (mode.value === 'edit') remove('edges/' + e.id, 'Удалить связь?')
-      }
+    if (a && b) {
+      const edge = line(a, b, 'edge')
+      if (selected && (selected.id === a.id || selected.id === b.id))
+        edge.classList.add('linked')
+      if (mode === 'edit' && !moving)
+        edge.onclick = (event) => {
+          event.stopPropagation()
+          remove(
+            'edges/' + e.id,
+            'Удалить связь между «' + label(a) + '» и «' + label(b) + '»?',
+          )
+        }
+      else edge.style.pointerEvents = 'none'
+    }
   }
   for (const n of points) {
     const text = n.type === 'corridor' ? '' : n.room_number || types[n.type]

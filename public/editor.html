@@ -12,50 +12,59 @@
       <a class="brand" href="/">MedWay</a>
       <nav>
         <a href="/">Карта</a><a href="/admin.html">Учреждения и этажи</a
-        ><a href="/editor.html">Редактор навигации</a
+        ><a href="/editor.html" aria-current="page">Редактор навигации</a
         ><button class="secondary" id="logout">Выйти</button>
       </nav>
     </header>
     <main>
-      <div class="layout">
+      <div class="layout editor">
         <section class="stack">
           <h1>Редактор навигации</h1>
-          <label>Учреждение<select id="building"></select></label
-          ><label
-            >Режим<select id="mode">
-              <option value="edit">Выбрать и изменить</option>
-              <option value="room">Добавить кабинет</option>
-              <option value="corridor">Добавить точку пути</option>
-              <option value="entrance">Добавить вход</option>
-              <option value="stairs">Добавить лестницу</option>
-              <option value="elevator">Добавить лифт</option>
-              <option value="connect">Соединить точки</option>
-            </select></label
-          >
-          <p id="help"></p>
-          <form hidden id="properties">
-            <h2 id="type"></h2>
+          <label
+            >Учреждение<select
+              id="building"
+              aria-label="Медицинское учреждение"
+            ></select
+          ></label>
+          <div id="tools">
+            <div class="tools" id="actions"></div>
+            <h2>Разместить на схеме</h2>
+            <div class="tools" id="add"></div>
+          </div>
+          <p id="help" role="status"></p>
+          <form id="properties" hidden>
+            <div class="bar">
+              <h2 id="type"></h2>
+              <button class="link" id="cancel" type="button">Отмена</button>
+            </div>
             <label id="number"
-              >Номер<input maxlength="20" name="room_number" /></label
-            ><label
-              >Название<input name="name" required maxlength="100" /></label
-            ><label
-              >Описание<textarea
-                name="description"
-                maxlength="500"
-              ></textarea></label
-            ><button>Сохранить точку</button
-            ><button id="move" type="button" class="secondary">
-              Переместить</button
-            ><button id="delete" type="button" class="danger">
-              Удалить точку
-            </button>
+              >Номер<input maxlength="20" name="room_number"
+            /></label>
+            <label
+              >Название<input name="name" required maxlength="100"
+            /></label>
+            <label
+              >Описание<textarea name="description" maxlength="500"></textarea>
+            </label>
+            <button>Сохранить точку</button>
+            <div class="row">
+              <button id="move" type="button" class="secondary">
+                Переместить</button
+              ><button id="delete" type="button" class="danger">Удалить</button>
+            </div>
             <div class="stack" id="connections"></div>
           </form>
           <a id="test" href="/">Проверить маршрут</a>
         </section>
         <section class="canvas">
-          <div class="row" id="tabs"></div>
+          <div class="bar">
+            <div id="tabs" aria-label="Этажи"></div>
+            <div id="zoom">
+              <button id="minus" aria-label="Уменьшить">−</button
+              ><button id="fit" title="По ширине">100%</button
+              ><button id="plus" aria-label="Увеличить">+</button>
+            </div>
+          </div>
           <div id="viewport">
             <svg
               id="map"
@@ -64,13 +73,9 @@
             ></svg>
           </div>
           <p id="empty"></p>
-          <div class="row" id="zoom">
-            <button class="secondary" id="minus" aria-label="Уменьшить">
-              −</button
-            ><button class="secondary" id="fit">По ширине</button
-            ><button class="secondary" id="plus" aria-label="Увеличить">
-              +
-            </button>
+          <div class="legend">
+            <span>Кабинет</span><span>Переход</span><span>Точка пути</span
+            ><span>Выбрано</span>
           </div>
         </section>
       </div>

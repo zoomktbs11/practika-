@@ -749,7 +749,120 @@ dialog #notice {
     padding: 9px;
   }
 }
-@media(max-width:720px){
- header:has(#logout) nav{width:100%;font-size:13px;gap:12px}
- #logout{position:absolute;top:10px;right:3%;padding:8px 12px}
+@media (max-width: 720px) {
+  header:has(#logout) nav {
+    width: 100%;
+    font-size: 13px;
+    gap: 12px;
+  }
+  #logout {
+    position: absolute;
+    top: 10px;
+    right: 3%;
+    padding: 8px 12px;
+  }
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.tools button {
+  padding: 11px 5px;
+}
+.tools button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+#tools h2 {
+  margin: 21px 0 10px;
+  font-size: 15px;
+}
+#add button:last-child {
+  grid-column: 1/-1;
+}
+#help {
+  color: #2c507a;
+  font-size: 14px;
+  line-height: 1.55;
+  border-left: 3px solid #477fbe;
+  background: #f2f7ff;
+  padding: 12px;
+}
+#connections {
+  gap: 7px;
+}
+#connections button {
+  font-size: 13px;
+  text-align: left;
+}
+#properties .row {
+  gap: 6px;
+}
+#properties .row button {
+  flex: 1;
+  padding-inline: 7px;
+  font-size: 14px;
+}
+.editor #map.placing {
+  cursor: crosshair;
+}
+.editor .pin.corridor,
+.editor .legend span:nth-child(3):before {
+  fill: #137e77;
+  background: #137e77;
+}
+.editor .pin.selected circle {
+  stroke: #fff;
+  stroke-width: 3;
+  r: 12;
+}
+.editor .pin.selected {
+  filter: drop-shadow(0 1px 3px #8f2f23);
+}
+.editor .linked {
+  stroke: #c06137;
+}
+.editor .canvas {
+  position: sticky;
+  top: 10px;
+}
+@media (max-width: 980px) {
+  .editor .canvas {
+    position: static;
+  }
+  .editor #add {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editor #add button:last-child {
+    grid-column: auto;
+  }
+  .editor .stack {
+    gap: 10px;
+  }
+  .editor #tools h2 {
+    margin-top: 12px;
+  }
+  .tools button {
+    font-size: 14px;
+  }
+  .editor .stack:has(#properties:not([hidden])) {
+    display: contents;
+  }
+  .editor .stack:has(#properties:not([hidden])) > h1,
+  .editor .stack:has(#properties:not([hidden])) > label {
+    display: none;
+  }
+  .editor .canvas {
+    order: 1;
+  }
+  .editor #properties {
+    order: 2;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+  }
+  .editor #test {
+    order: 3;
+  }
 }
