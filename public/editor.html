@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Редактор · MedWay</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">MedWay</a>
+      <nav>
+        <a href="/">Карта</a><a href="/admin.html">Учреждения и этажи</a
+        ><a href="/editor.html">Редактор навигации</a
+        ><button class="secondary" id="logout">Выйти</button>
+      </nav>
+    </header>
+    <main>
+      <div class="layout">
+        <section class="stack">
+          <h1>Редактор навигации</h1>
+          <label>Учреждение<select id="building"></select></label
+          ><label
+            >Режим<select id="mode">
+              <option value="edit">Выбрать и изменить</option>
+              <option value="room">Добавить кабинет</option>
+              <option value="corridor">Добавить точку пути</option>
+              <option value="entrance">Добавить вход</option>
+              <option value="stairs">Добавить лестницу</option>
+              <option value="elevator">Добавить лифт</option>
+              <option value="connect">Соединить точки</option>
+            </select></label
+          >
+          <p id="help"></p>
+          <form hidden id="properties">
+            <h2 id="type"></h2>
+            <label id="number"
+              >Номер<input maxlength="20" name="room_number" /></label
+            ><label
+              >Название<input name="name" required maxlength="100" /></label
+            ><label
+              >Описание<textarea
+                name="description"
+                maxlength="500"
+              ></textarea></label
+            ><button>Сохранить точку</button
+            ><button id="move" type="button" class="secondary">
+              Переместить</button
+            ><button id="delete" type="button" class="danger">
+              Удалить точку
+            </button>
+            <div class="stack" id="connections"></div>
+          </form>
+          <a id="test" href="/">Проверить маршрут</a>
+        </section>
+        <section class="canvas">
+          <div class="row" id="tabs"></div>
+          <div id="viewport">
+            <svg
+              id="map"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Схема этажа"
+            ></svg>
+          </div>
+          <p id="empty"></p>
+          <div class="row" id="zoom">
+            <button class="secondary" id="minus" aria-label="Уменьшить">
+              −</button
+            ><button class="secondary" id="fit">По ширине</button
+            ><button class="secondary" id="plus" aria-label="Увеличить">
+              +
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div id="notice" role="alert" hidden></div>
+    <script src="/js/common.js"></script>
+    <script src="/js/map.js"></script>
+    <script src="/js/editor.js"></script>
+  </body>
+</html>

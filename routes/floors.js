@@ -77,6 +77,11 @@ router.put(
           .changes,
         'Этаж не найден',
       )
+      require('../database/graph').refresh(
+        db
+          .prepare('SELECT building_id FROM floors WHERE id=?')
+          .get(req.params.id).building_id,
+      )
     })
     res.json({})
   },

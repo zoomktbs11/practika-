@@ -26,6 +26,8 @@ app.use('/api', require('./routes/auth'))
 app.use(['/admin.html', '/editor.html'], (req, res, next) =>
   req.session.admin ? next() : res.redirect('/login.html'),
 )
+app.use('/api', require('./routes/nodes'))
+app.use('/api/edges', require('./routes/edges'))
 app.use('/api', require('./routes/buildings'))
 app.use('/api/floors', require('./routes/floors'))
 app.use((err, req, res, next) => {

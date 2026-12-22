@@ -161,3 +161,83 @@ p {
     padding: 16px;
   }
 }
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.canvas {
+  padding: 18px;
+}
+#viewport {
+  margin: 18px 0;
+  max-height: 72vh;
+  overflow: auto;
+  background: #f7f9fc;
+}
+#map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pin,
+.edge {
+  cursor: pointer;
+}
+.pin {
+  fill: #285997;
+}
+.pin circle {
+  stroke: white;
+  stroke-width: 2;
+}
+.pin text {
+  fill: white;
+  font:
+    600 17px 'Segoe UI',
+    sans-serif;
+}
+.pin.entrance,
+.pin.start {
+  fill: #127660;
+}
+.pin.stairs,
+.pin.elevator {
+  fill: #625092;
+}
+.pin.selected,
+.pin.end {
+  fill: #b44322;
+}
+.edge {
+  stroke: #6793c4;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.edge:hover {
+  stroke: #bc4530;
+}
+#help {
+  margin: 0;
+  font-size: 14px;
+}
+@media (max-width: 940px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  #tabs {
+    gap: 6px;
+  }
+  #tabs button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  main {
+    width: 95%;
+    margin: 12px auto;
+  }
+  .canvas {
+    padding: 10px;
+  }
+}
