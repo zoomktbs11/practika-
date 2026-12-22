@@ -18,3 +18,4 @@ if (!db.prepare('SELECT id FROM users').get())
     'admin',
     require('bcryptjs').hashSync('Admin123', 10),
   )
+transaction(() => require('./seed')(db))
