@@ -624,3 +624,132 @@ header #building {
     transition: none !important;
   }
 }
+.pageTitle {
+  margin: 0 0 22px;
+}
+.columns {
+  align-items: start;
+}
+.columns .bar {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.record .identity {
+  flex: 1 1 152px;
+  min-width: 0;
+}
+.record small {
+  display: block;
+  margin-top: 3px;
+}
+.record img {
+  width: 114px;
+  height: 76px;
+  object-fit: contain;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.record button {
+  font-size: 14px;
+  padding: 8px 11px;
+}
+.record .pick {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.record .pick:hover,
+.record .pick[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--soft);
+}
+.record .pick[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--blue);
+}
+.record .pick small {
+  font-weight: 400;
+}
+dialog {
+  width: min(440px, 93vw);
+  color: var(--ink);
+  padding: 26px;
+  box-shadow: 0 15px 65px #0e233a30;
+}
+dialog[open] {
+  animation: open 0.18s ease-out;
+}
+dialog::backdrop {
+  background: #10263e66;
+  animation: appear 0.18s ease-out;
+}
+dialog .row {
+  justify-content: flex-end;
+}
+dialog p {
+  margin: 14px 0 20px;
+}
+dialog #notice {
+  position: static;
+  width: auto;
+  transform: none;
+  margin-top: 12px;
+  max-width: 100%;
+}
+#warning {
+  margin: 0;
+  color: #894811;
+}
+#file {
+  font-size: 14px;
+}
+#file::file-selector-button {
+  background: var(--soft);
+  border: none;
+  color: var(--blue);
+  padding: 8px;
+  cursor: pointer;
+}
+@keyframes open {
+  from {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 600px) {
+  .record img {
+    width: 92px;
+    height: 60px;
+  }
+  .record .row {
+    width: 100%;
+    gap: 8px;
+  }
+  .record a {
+    margin-right: auto;
+  }
+  .columns .bar button {
+    font-size: 14px;
+    padding: 9px;
+  }
+}
+@media(max-width:720px){
+ header:has(#logout) nav{width:100%;font-size:13px;gap:12px}
+ #logout{position:absolute;top:10px;right:3%;padding:8px 12px}
+}

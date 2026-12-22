@@ -15,6 +15,11 @@ function button(parent, text, action, cls = 'secondary') {
 let timer
 function notice(text, success = false) {
   const n = $('#notice')
+  const host = success
+    ? document.body
+    : document.querySelector('dialog[open]') || document.body
+  host.append(n)
+  n.onclick = () => (n.hidden = true)
   n.classList.toggle('ok', success)
   n.textContent = text
   n.hidden = false
@@ -56,3 +61,28 @@ if ($('#logout'))
     await api('logout', 'POST')
     location.replace('/')
   }
+function confirmAction(message, action = 'Удалить') {
+  const dialog = el(document.body, 'dialog')
+  el(
+    dialog,
+    'h2',
+    action === 'Удалить' ? 'Подтвердите удаление' : 'Замена схемы',
+  )
+  el(dialog, 'p', message)
+  const row = el(dialog, 'div', '', 'row')
+  button(row, 'Отмена', () => dialog.close())
+  button(
+    row,
+    action,
+    () => dialog.close('yes'),
+    action === 'Удалить' ? 'danger' : 'primary',
+  )
+  dialog.showModal()
+  return new Promise(
+    (resolve) =>
+      (dialog.onclose = () => {
+        dialog.remove()
+        resolve(dialog.returnValue === 'yes')
+      }),
+  )
+}
